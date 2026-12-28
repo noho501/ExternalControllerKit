@@ -397,13 +397,32 @@ extension ExternalControllerConfigurationViewController: UICollectionViewDataSou
         case .listening(let actionId): isListening = actionId == action.actionId
         case .idle: isListening = false
         }
+        let optionPicker = uiConfiguration.actionOptionPicker?(action)
         cell.configure(
             title: action.displayTitle,
             detail: detail,
             listeningText: uiConfiguration.localization.listeningPrompt,
-            isListening: isListening
+            isListening: isListening,
+            optionPicker: optionPicker,
+            onSelectOption: { [weak self] optionId in
+                self?.handleOptionSelection(optionId, picker: optionPicker, actionId: action.actionId)
+            }
         )
         return cell
+    }
+
+    private func handleOptionSelection(
+        _ optionId: String?,
+        picker: ExternalControllerActionOptionPicker?,
+        actionId: String
+    ) {
+        picker?.onSelect(optionId)
+        // The host may change other actions' selections (for example, de-duplication).
+        collectionView.reloadData()
+        // Once an option is chosen, continue directly to assigning an input.
+        if optionId != nil, controller.selectedDeviceId != nil {
+            controller.startListening(for: actionId)
+        }
     }
 
     public func collectionView(

@@ -32,6 +32,8 @@ public struct ExternalControllerUIConfiguration {
     public var headerDescription: String?
     public var learnMoreTitle: String?
     public var onLearnMore: (() -> Void)?
+    /// Returns an option picker for actions that need a host-defined value before mapping.
+    public var actionOptionPicker: (@MainActor (ActionDefinition) -> ExternalControllerActionOptionPicker?)?
 
     public init(
         localization: any ExternalControllerLocalizationProviding = DefaultExternalControllerLocalizationProvider(),
@@ -50,7 +52,8 @@ public struct ExternalControllerUIConfiguration {
         },
         headerDescription: String? = nil,
         learnMoreTitle: String? = nil,
-        onLearnMore: (() -> Void)? = nil
+        onLearnMore: (() -> Void)? = nil,
+        actionOptionPicker: (@MainActor (ActionDefinition) -> ExternalControllerActionOptionPicker?)? = nil
     ) {
         self.localization = localization
         self.buttonLabelFormatter = buttonLabelFormatter
@@ -60,6 +63,7 @@ public struct ExternalControllerUIConfiguration {
         self.headerDescription = headerDescription
         self.learnMoreTitle = learnMoreTitle
         self.onLearnMore = onLearnMore
+        self.actionOptionPicker = actionOptionPicker
     }
 }
 #endif
