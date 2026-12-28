@@ -22,7 +22,11 @@ final class ActionMappingCell: UICollectionViewCell {
         titleLabel.font = .preferredFont(forTextStyle: .body)
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.font = .systemFont(ofSize: 17, weight: .semibold)
-        titleLabel.numberOfLines = 1
+        // Long titles wrap to a second line (and shrink slightly) instead of pushing the mapping label out.
+        titleLabel.numberOfLines = 2
+        titleLabel.lineBreakMode = .byTruncatingTail
+        titleLabel.adjustsFontSizeToFitWidth = true
+        titleLabel.minimumScaleFactor = 0.8
 
         detailLabel.font = .preferredFont(forTextStyle: .body)
         detailLabel.adjustsFontForContentSizeCategory = true
@@ -31,11 +35,15 @@ final class ActionMappingCell: UICollectionViewCell {
         detailLabel.numberOfLines = 1
         detailLabel.lineBreakMode = .byTruncatingMiddle
 
-        titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
-        titleLabel.setContentHuggingPriority(.defaultHigh, for: .horizontal)
+        // The mapping label keeps its full width; the title gives up space first.
+        titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        titleLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
-        detailLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        detailLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        detailLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        detailLabel.setContentHuggingPriority(.required, for: .horizontal)
+
+        spacer.setContentHuggingPriority(UILayoutPriority(1), for: .horizontal)
+        spacer.setContentCompressionResistancePriority(UILayoutPriority(1), for: .horizontal)
 
         configureOptionButton()
 
@@ -52,7 +60,9 @@ final class ActionMappingCell: UICollectionViewCell {
             stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8),
             stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8)
+            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8),
+            // Cap the mapping label so an unusually long mapping can't hide the title entirely.
+            detailLabel.widthAnchor.constraint(lessThanOrEqualTo: stack.widthAnchor, multiplier: 0.5)
         ])
 
         applyLayout(hasOptionPicker: false)
